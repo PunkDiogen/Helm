@@ -1,27 +1,27 @@
-# Helm и Kustomize
+# Helm and Kustomize
 
-*Helm* и *Kustomize* - это инструменты для управления конфигурацией Kubernetes.
+*Helm* and *Kustomize* are tools for managing the Kubernetes configuration.
 
-*Helm* - это пакетный менеджер для **Kubernetes**, который позволяет упаковывать приложения и их зависимости в чарты (*charts*), которые могут быть легко установлены и управляемы в **Kubernetes**. В каждом чарте находятся манифесты **Kubernetes**, описывающие объекты, которые необходимы для развертывания приложения. *Helm* также позволяет управлять версиями чартов и обновлять их.
+*Helm* is a package manager for **Kubernetes** that allows you to pack applications and their dependencies into *charts* that can be easily installed and managed in **Kubernetes**. Each chart contains **Kubernetes** manifests that describe the objects you need to deploy the application. *Helm* also allows you to manage and update versions of the charts.
 
-В *Helm*, чарт (*chart*) представляет собой пакет, который содержит в себе все необходимое для установки и настройки приложения или сервиса в **Kubernetes** кластере. Чарт может содержать в себе манифесты **Kubernetes**, настройки приложения и другие файлы.
+In *Helm*, a *chart* is a package that contains everything you need to install and configure an application or service in a **Kubernetes** cluster. A chart can contain **Kubernetes** manifests, application settings and other files.
 
-Темплейты (*templates*) являются основной частью *Helm* чарта и представляют собой файлы, которые содержат определенную структуру и помечены значками {{}}. Эти значки представляют переменные, которые будут заполнены при выполнении команды *Helm* install или upgrade. Темплейты могут содержать манифесты **Kubernetes** и другие файлы, которые будут заполнены значениями переменных в процессе установки или обновления чарта.
+*Templates* are the main part of the *Helm* chart and are files that contain a certain structure and are marked with {{}}. These brackets represent variables that will be filled when executing a *Helm* install or upgrade command. Templates may contain **Kubernetes** manifests and other files that will be filled with variable values during the installation or upgrade process.
 
-Таким образом, чарт содержит все файлы и настройки приложения, а темплейты - это механизм для заполнения переменных внутри манифестов и других файлов в чарте.
+So, the chart contains all the files and settings of the application, and the templates are the mechanism for filling variables within the manifests and other files in the chart.
 
-Пример простого Helm-чарта для развертывания приложения Node.js на Kubernetes:
+An example of a simple Helm Chart for deploying a Node.js application on Kubernetes:
 
 ```
-├── Chart.yaml          # метаданные чарта
-├── templates           # шаблоны ресурсов Kubernetes
-│   ├── deployment.yaml    # шаблон развертывания Deployment
-│   ├── service.yaml       # шаблон создания сервиса Service
-│   └── ingress.yaml       # шаблон создания Ingress для доступа к приложению
-└── values.yaml         # значения по умолчанию для параметров чарта
+├── Chart.yaml          # chart metadata
+├── templates           # Kubernetes resource templates
+│   ├── deployment.yaml    # deployment template
+│   ├── service.yaml       # service creation template
+│   └── ingress.yaml       # Ingress creation template to access the application
+└── values.yaml         # default values for the chart parameters
 ```
 
-`Chart.yaml` содержит метаданные чарта, такие как версия, имя, описание и зависимости:
+`Chart.yaml` contains chart metadata such as version, name, description and dependencies:
 
 ```yaml
 apiVersion: v2
@@ -35,25 +35,25 @@ dependencies:
     repository: https://charts.bitnami.com/bitnami
 ```
 
-`values.yaml` содержит значения по умолчанию для параметров чарта:
+`values.yaml` contains the default values for the chart parameters:
 
 ```yaml
-# Количество реплик в Deployment
+# Number of replicas in Deployment
 replicaCount: 1
 
-# Образ Docker, используемый для приложения
+# The Docker image used for the application
 image:
   repository: my-node-app
   tag: latest
   pullPolicy: IfNotPresent
 
-# Порты, на которых работает приложение
+# Ports on which the application runs
 service:
   name: my-node-app
   type: ClusterIP
   port: 3000
 
-# Параметры Ingress
+# Ingress parameters
 ingress:
   enabled: false
   annotations:
@@ -64,7 +64,7 @@ ingress:
     - my-node-app.example.com
 ```
 
-Шаблоны ресурсов **Kubernetes** хранятся в директории *templates*. Например, `deployment.yaml` содержит шаблон развертывания *Deployment* для приложения Node.js:
+**Kubernetes** resource templates are stored in the *templates* directory. For example, `deployment.yaml` contains a *Deployment* template for a Node.js application:
 
 ```yaml
 apiVersion: apps/v1
@@ -100,9 +100,9 @@ spec:
               port: http
 ```
 
-`{{ .Values.replicaCount }}`, `{{ .Values.image.repository }}` и другие переменные в шаблонах заменяются на значения из `values.yaml`.
+`{{ .Values.replicaCount }}`, `{{ .Values.image.repository }}` and other variables in the templates are replaced by values from `values.yaml`.
 
-`service.yaml` содержит шаблон создания сервиса Service для доступа к приложению:
+`service.yaml` contains a template for creating a Service to access the application:
 
 ```yaml
 apiVersion: v1
@@ -111,7 +111,7 @@ metadata:
   name: {{ .Values.service.name }}
 ```
 
-*Kustomize* - это инструмент для настройки манифестов **Kubernetes**, который позволяет управлять параметрами конфигурации, такими как имя и порты, без необходимости изменения манифестов напрямую. Kustomize также позволяет управлять различными средами (dev, staging, prod) и автоматически генерировать манифесты на основе базовых шаблонов. Kustomize работает путем применения патчей к существующим манифестам, а не путем создания новых манифестов с нуля. Это делает процесс обновления конфигурации более безопасным и предотвращает возможные конфликты при слиянии изменений.
+*Kustomize* is a **Kubernetes** manifest configuration tool that allows you to manage configuration parameters, such as name and ports, without having to change the manifests directly. Kustomize also allows you to manage different environments (dev, staging, prod) and automatically generate manifests based on basic templates. Kustomize works by applying patches to existing manifests rather than by creating new manifests from scratch. This makes the configuration update process more secure and prevents possible conflicts when merging changes.
 
-Ресурсы Kustomize - это объекты Kubernetes, такие как деплойменты, сервисы, конфигурационные карты и т. д., которые можно настроить или изменить с помощью Kustomize.
-Таким образом, ресурсы Kustomize - это объекты Kubernetes, которые могут быть настроены и изменены с помощью Kustomize, чтобы предоставить гибкий и настраиваемый способ управления конфигурацией Kubernetes.
+Kustomize resources are Kubernetes objects, such as deployments, services, configuration maps, etc., that can be configured or modified with Kustomize.
+Thus, Kustomize resources are Kubernetes objects that can be configured and modified with Kustomize to provide a flexible and customizable way to manage Kubernetes configuration.
