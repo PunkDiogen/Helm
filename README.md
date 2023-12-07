@@ -82,4 +82,4 @@ The result of the work must be a report with detailed descriptions of the implem
 
 10) Run postman functional tests and make sure that the application works.
 
-💡 [Click here](https://forms.yandex.ru/cloud/6475c3e2e010db268771e431/), **to share feedback on this project with us**. It's anonymous and will help the Pedago team make your learning better.
+💡 [Click here](https://forms.yandex.ru/cloud/6475c3e2e010db268771e431/), **to share feedback on this project with us**. It's anonymous and will help the Product team make your learning better.
