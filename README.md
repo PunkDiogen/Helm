@@ -1,5 +1,7 @@
 # Helm и Kustomization
 
+💡 [Tap here](https://new.oprosso.net/p/4cb31ec3f47a4596bc758ea1861fb624) **to leave your feedback on the project**. It's anonymous and will help our team make your educational experience better. We recommend completing the survey immediately after the project.
+
 ## Contents
 
 1. [Chapter I](#chapter-i) 
@@ -81,5 +83,3 @@ The result of the work must be a report with detailed descriptions of the implem
 9) Make at least one change to `values.yaml` and run the `helm upgrade` command. 
 
 10) Run postman functional tests and make sure that the application works.
-
-💡 [Click here](https://forms.yandex.ru/cloud/6475c3e2e010db268771e431/), **to share feedback on this project with us**. It's anonymous and will help the Product team make your learning better.
