@@ -11,29 +11,29 @@
 
 ## Chapter I
 
-Kubernetes is one of the fastest growing technologies, and all companies are now deploying it. When you run any application in Kubernetes, you need to deploy a lot of objects, such as deployment, configuration map, secrets, etc. You need to define all these objects in the manifest.yml file and send these files to the Kubernetes API server. Kubernetes reads these manifest files and creates the necessary objects.
+Kubernetes is one of the fastest-growing technologies, and companies of all kinds are now using it. When running an application in Kubernetes, you need to deploy several objects, such as a deployment, a configuration map, and secrets. All of these objects must be defined in the manifest.yml file and sent to the Kubernetes API server. Kubernetes then reads these manifests and creates the necessary objects.
 
-Deploying an application once is fine, but if you want to deploy the application over and over again, you need to send all the manifest files to the Kubernetes API server again and again. Helm is a tool that solves this problem.
+While deploying an application once is fine, if you want to deploy the application repeatedly, you must send all the manifest files to the Kubernetes API server each time. Helm is a tool that solves this problem.
 
-Helm is a package manager for Kubernetes that provides a solution for package management, security, and configuration when deploying applications to Kubernetes. Helm simplifies your work with Kubernetes. 
+**Helm** is a package manager for Kubernetes that provides solutions for package management, security, and configuration when deploying applications to Kubernetes. Helm simplifies your work with Kubernetes.
 
-At the same time, Kustomize is becoming an increasingly popular tool for managing Kubernetes manifests. Instead of using templates, as Helm does, Kustomize works by relying on existing manifests. Using this template, it provides various features, including resource namespace, metadata modification, and Kubernetes secret creation, all without editing the  source manifests.
+Meanwhile, **Kustomize** is becoming an increasingly popular tool for managing Kubernetes manifests. Unlike Helm, which uses templates, Kustomize relies on existing manifests. It provides various features, including resource namespace, metadata modification, and Kubernetes secret creation, without editing the source manifests.
 
 ## Chapter II
 
-The result of the work must be a report with detailed descriptions of the implementation of each of the points with screenshots. The report is prepared as a markdown file in the `src` directory named `REPORT.MD`.
+The result of the work must be a report with detailed descriptions of how each point was implemented, accompanied by screenshots. Prepare the report as a Markdown file in the `src` directory named `REPORT.MD`.
 
 ## Part 1. Deploying an application using Kustomize
 
-**== Task ==**
+### Task
 
-1) Get a set of virtual machines with a deployed cluster
+1. Get a set of virtual machines with a deployed cluster.
 
-2) Copy the manifests from the previous blocks
+2. Copy the manifests from previous blocks.
 
-3) Install *kustomize* on the local machine
+3. Install *kustomize* on the local machine.
 
-4) Create a deployment project skeleton with one base configuration and one overlay configuration (production):
+4. Create a deployment project skeleton with one base configuration and one overlay configuration (production):
 
 ```
 ├── base
@@ -51,35 +51,34 @@ The result of the work must be a report with detailed descriptions of the implem
 └── ...
 ```
 
-5) Write base and overlay configurations for kustomize. Specify services and deployments in the base, and add specific secrets and configuration values in the production.
+5. Write base and overlay configurations for Kustomize. Specify the services and deployments in the base configuration and add the specific secrets and configuration values in the production configuration.
 
-6) Create `replicas-patch.yaml` for the production overlay, which modifies the number of replicas for the gateway service deployment to 3 replicas.
+6. Create `replicas-patch.yaml` for the production overlay that modifies the number of replicas for the gateway service deployment to three.
 
-7) Build the resulting configuration file, taking into account the `production` overlay.
+7. Build the resulting configuration file, taking the `production` overlay into account.
 
-8) Run postman functional tests and make sure that the application works.
-
+8. Run Postman functional tests to ensure that the application works.
 
 ## Part 2. Deploying an application using Helm
 
-**== Task ==**
+### Task 
 
-1) Get a set of virtual machines with a deployed cluster
+1. Get a set of virtual machines with a deployed cluster.
 
-2) Copy the manifests from the previous blocks
+2. Copy the manifests from previous blocks.
 
-3) Install *helm* on the local machine and make sure that this tool has a valid connection to the resulting remote Kubernetes cluster
+3. Install *Helm* on the local machine and ensure that the tool has a valid connection to the resulting remote Kubernetes cluster.
 
-4) Create *helm* charts and templates for your application with the `helm create` command. This command will create a basic chart structure with templates for the resources: deployment, service and ingress.
+4. Create Helm charts and templates for your application with the `helm create` command. This command creates a basic chart structure with templates for deployment, service, and ingress resources.
 
-5) Edit the `values.yaml` file in the chart to specify the configuration parameters for your application needed to create Kubernetes manifests for the specified deployments. Describe the deployment objects and services in the templates directory. 
+5. Edit the `values.yaml` in the chart to specify the configuration parameters needed to create Kubernetes manifests for the specified deployments. Describe the deployment objects and services in the templates directory.
 
-6) Pack the *helm* chart using the `helm package` command to create a `*.tgz` file containing the chart and its dependencies.
+6. Use the `helm package` command to pack the *Helm chart* and create a `*.tgz` file containing the chart and its dependencies.
 
-7) Deploy *helm* chart in the Kubernetes cluster using the `helm install` command. Specify an arbitrary `namespace` and `release-name`.
+7. Deploy the Helm chart in the Kubernetes cluster using the `helm install` command. Specify an arbitrary `namespace` and `release-name`.
 
-8) Check the status of the deployed application with the `kubectl get` command. Add the results in the report.
+8. Check the status of the deployed application with the `kubectl get` command. Add the results to the report.
 
-9) Make at least one change to `values.yaml` and run the `helm upgrade` command. 
+9. Make at least one change to `values.yaml` and run the `helm upgrade` command.
 
-10) Run postman functional tests and make sure that the application works.
+10. Run Postman functional tests to ensure that the application is working properly.
