@@ -1,0 +1,727 @@
+apiVersion: v1
+data:
+  booking.host: booking-svc
+  booking.port: "8083"
+  gateway.host: gateway-svc
+  gateway.port: "8087"
+  hotel.host: hotel-svc
+  hotel.port: "8082"
+  loyalty.host: loyalty-svc
+  loyalty.port: "8085"
+  payment.host: payment-svc
+  payment.port: "8084"
+  postgres.host: postgres-svc
+  postgres.port: "5432"
+  rabbitmq.host: rabbitmq-svc
+  rabbitmq.port: "5672"
+  report.host: report-svc
+  report.port: "8086"
+  session.host: session-svc
+  session.port: "8081"
+kind: ConfigMap
+metadata:
+  name: hosts-config
+---
+apiVersion: v1
+data:
+  init.sql: |-
+    \c postgres;
+    DROP DATABASE IF EXISTS users_db;
+    CREATE DATABASE users_db OWNER postgres;
+
+    DROP DATABASE IF EXISTS hotels_db;
+    CREATE DATABASE hotels_db OWNER postgres;
+
+    DROP DATABASE IF EXISTS reservations_db;
+    CREATE DATABASE reservations_db OWNER postgres;
+
+    DROP DATABASE IF EXISTS payments_db;
+    CREATE DATABASE payments_db OWNER postgres;
+
+    DROP DATABASE IF EXISTS balances_db;
+    CREATE DATABASE balances_db OWNER postgres;
+
+    DROP DATABASE IF EXISTS statistics_db;
+    CREATE DATABASE statistics_db OWNER postgres;
+kind: ConfigMap
+metadata:
+  name: postgres-init-466m8th9cb
+---
+apiVersion: v1
+data:
+  BOOKING_SERVICE_UUID: OTExY2NiNGMtYzA1NS0xMWViLTg1MjktMDI0MmFjMTMwMDAz
+  GATEWAY_SERVICE_UUID: YjUxY2VkYTItYmZhNS0xMWViLTg1MjktMDI0MmFjMTMwMDAz
+  POSTGRES_PASSWORD: cG9zdGdyZXM=
+  POSTGRES_USER: cG9zdGdyZXM=
+  RABBITMQ_PASSWORD: Z3Vlc3Q=
+  RABBITMQ_USER: Z3Vlc3Q=
+kind: Secret
+metadata:
+  name: app-secret-74dd7f4h7m
+type: Opaque
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-svc
+spec:
+  ports:
+  - port: 8083
+    targetPort: 8083
+  selector:
+    app: booking
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-svc
+spec:
+  ports:
+  - port: 8087
+    targetPort: 8087
+  selector:
+    app: gateway
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hotel-svc
+spec:
+  ports:
+  - port: 8082
+    targetPort: 8082
+  selector:
+    app: hotel
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loyalty-svc
+spec:
+  ports:
+  - port: 8085
+    targetPort: 8085
+  selector:
+    app: loyalty
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-svc
+spec:
+  ports:
+  - port: 8084
+    targetPort: 8084
+  selector:
+    app: payment
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-svc
+spec:
+  ports:
+  - port: 5432
+    targetPort: 5432
+  selector:
+    app: postgres
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq-svc
+spec:
+  ports:
+  - port: 5672
+    targetPort: 5672
+  selector:
+    app: rabbit
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: report-svc
+spec:
+  ports:
+  - port: 8086
+    targetPort: 8086
+  selector:
+    app: report
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: session-svc
+spec:
+  ports:
+  - port: 8081
+    targetPort: 8081
+  selector:
+    app: session
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: longhorn-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 3Gi
+  storageClassName: longhorn
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: booking
+    spec:
+      containers:
+      - env:
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: booking.port
+              name: hosts-config
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.host
+              name: hosts-config
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.port
+              name: hosts-config
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_USER
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: RABBIT_MQ_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: rabbitmq.host
+              name: hosts-config
+        - name: RABBIT_MQ_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: rabbitmq.port
+              name: hosts-config
+        - name: RABBIT_MQ_USER
+          valueFrom:
+            secretKeyRef:
+              key: RABBITMQ_USER
+              name: app-secret-74dd7f4h7m
+        - name: RABBIT_MQ_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: RABBITMQ_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: HOTEL_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: hotel.host
+              name: hosts-config
+        - name: HOTEL_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: hotel.port
+              name: hosts-config
+        - name: PAYMENT_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: payment.host
+              name: hosts-config
+        - name: PAYMENT_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: payment.port
+              name: hosts-config
+        - name: LOYALTY_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: loyalty.host
+              name: hosts-config
+        - name: LOYALTY_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: loyalty.port
+              name: hosts-config
+        - name: RABBIT_MQ_QUEUE_NAME
+          value: messagequeue
+        - name: RABBIT_MQ_EXCHANGE
+          value: messagequeue-exchange
+        - name: POSTGRES_DB
+          value: reservations_db
+        image: punkdiogen/booking-service:v2.0.1
+        name: booking
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+      - env:
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: gateway.port
+              name: hosts-config
+        - name: SESSION_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: session.host
+              name: hosts-config
+        - name: SESSION_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: session.port
+              name: hosts-config
+        - name: HOTEL_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: hotel.host
+              name: hosts-config
+        - name: HOTEL_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: hotel.port
+              name: hosts-config
+        - name: BOOKING_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: booking.host
+              name: hosts-config
+        - name: BOOKING_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: booking.port
+              name: hosts-config
+        - name: PAYMENT_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: payment.host
+              name: hosts-config
+        - name: PAYMENT_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: payment.port
+              name: hosts-config
+        - name: LOYALTY_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: loyalty.host
+              name: hosts-config
+        - name: LOYALTY_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: loyalty.port
+              name: hosts-config
+        - name: REPORT_SERVICE_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: report.host
+              name: hosts-config
+        - name: REPORT_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: report.port
+              name: hosts-config
+        - name: SERVER_ADDRESS
+          value: 0.0.0.0
+        image: punkdiogen/gateway-service
+        name: gateway
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hotel
+  template:
+    metadata:
+      labels:
+        app: hotel
+    spec:
+      containers:
+      - env:
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: hotel.port
+              name: hosts-config
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.host
+              name: hosts-config
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.port
+              name: hosts-config
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_USER
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_DB
+          value: hotels_db
+        image: punkdiogen/hotel-service
+        name: hotel
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loyalty-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loyalty
+  template:
+    metadata:
+      labels:
+        app: loyalty
+    spec:
+      containers:
+      - env:
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: loyalty.port
+              name: hosts-config
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.host
+              name: hosts-config
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.port
+              name: hosts-config
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_USER
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_DB
+          value: balances_db
+        image: punkdiogen/loyalty-service
+        name: loyalty
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment
+  template:
+    metadata:
+      labels:
+        app: payment
+    spec:
+      containers:
+      - env:
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: payment.port
+              name: hosts-config
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.host
+              name: hosts-config
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.port
+              name: hosts-config
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_USER
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_DB
+          value: payments_db
+        image: punkdiogen/payment-service
+        name: payment
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - env:
+        - name: POSTGRES_PASSWORD
+          value: postgres
+        - name: POSTGRES_USER
+          value: postgres
+        - name: POSTGRES_DB
+          value: postgres_db
+        image: postgres:13-alpine
+        name: postgres
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - mountPath: /docker-entrypoint-initdb.d/
+          name: init-script
+        - mountPath: /var/lib/postgresql/data
+          name: pvc
+          subPath: postgres-data
+      volumes:
+      - configMap:
+          name: postgres-init-466m8th9cb
+        name: init-script
+      - name: pvc
+        persistentVolumeClaim:
+          claimName: longhorn-pvc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbit-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbit
+  template:
+    metadata:
+      labels:
+        app: rabbit
+    spec:
+      containers:
+      - env:
+        - name: RABBITMQ_DEFAULT_USER
+          value: guest
+        - name: RABBITMQ_DEFAULT_PASS
+          value: guest
+        image: rabbitmq:3-management-alpine
+        name: rabbit
+        ports:
+        - containerPort: 5672
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      containers:
+      - env:
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: report.port
+              name: hosts-config
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.host
+              name: hosts-config
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.port
+              name: hosts-config
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_USER
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: RABBIT_MQ_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: rabbitmq.host
+              name: hosts-config
+        - name: RABBIT_MQ_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: rabbitmq.port
+              name: hosts-config
+        - name: RABBIT_MQ_USER
+          valueFrom:
+            secretKeyRef:
+              key: RABBITMQ_USER
+              name: app-secret-74dd7f4h7m
+        - name: RABBIT_MQ_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: RABBITMQ_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: RABBIT_MQ_QUEUE_NAME
+          value: messagequeue
+        - name: RABBIT_MQ_EXCHANGE
+          value: messagequeue-exchange
+        - name: POSTGRES_DB
+          value: statistics_db
+        image: punkdiogen/report-service
+        name: report
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: session-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: session
+  template:
+    metadata:
+      labels:
+        app: session
+    spec:
+      containers:
+      - env:
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: session.port
+              name: hosts-config
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.host
+              name: hosts-config
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: postgres.port
+              name: hosts-config
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_USER
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_PASSWORD
+              name: app-secret-74dd7f4h7m
+        - name: POSTGRES_DB
+          value: users_db
+        - name: SERVER_ADDRESS
+          value: 0.0.0.0
+        image: punkdiogen/session-service
+        name: session
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-cert
+  namespace: default
+spec:
+  commonName: '*.192.168.56.10.nip.io'
+  dnsNames:
+  - '*.192.168.56.10.nip.io'
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  secretName: wildcard-tls
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: my-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: gateway.192.168.56.10.nip.io
+    http:
+      paths:
+      - backend:
+          service:
+            name: gateway-svc
+            port:
+              number: 8087
+        path: /
+        pathType: Prefix
+  - host: auth.192.168.56.10.nip.io
+    http:
+      paths:
+      - backend:
+          service:
+            name: session-svc
+            port:
+              number: 8081
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - '*.192.168.56.10.nip.io'
+    secretName: wildcard-tls

@@ -31,11 +31,11 @@
 					}
 				],
 				"url": {
-					"raw": "{{API_HOST}}:{{USERS_PORT}}/api/v1/auth/authorize",
+					"raw": "auth.{{API_HOST}}/api/v1/auth/authorize",
 					"host": [
-						"{{API_HOST}}"
+						"auth.{{API_HOST}}"
 					],
-					"port": "{{USERS_PORT}}",
+
 					"path": [
 						"api",
 						"v1",
@@ -71,11 +71,11 @@
 					}
 				],
 				"url": {
-					"raw": "{{API_HOST}}:{{GATEWAY_PORT}}/api/v1/gateway/hotels",
+					"raw": "gateway.{{API_HOST}}/api/v1/gateway/hotels",
 					"host": [
-						"{{API_HOST}}"
+						"gateway.{{API_HOST}}"
 					],
-					"port": "{{GATEWAY_PORT}}",
+					
 					"path": [
 						"api",
 						"v1",
@@ -111,11 +111,11 @@
 					}
 				],
 				"url": {
-					"raw": "{{API_HOST}}:{{GATEWAY_PORT}}/api/v1/gateway/hotels/{{HOTEL_UID}}",
+					"raw": "gateway.{{API_HOST}}/api/v1/gateway/hotels/{{HOTEL_UID}}",
 					"host": [
-						"{{API_HOST}}"
+						"gateway.{{API_HOST}}"
 					],
-					"port": "{{GATEWAY_PORT}}",
+
 					"path": [
 						"api",
 						"v1",
@@ -161,11 +161,11 @@
 					}
 				},
 				"url": {
-					"raw": "{{API_HOST}}:{{GATEWAY_PORT}}/api/v1/gateway/booking",
+					"raw": "gateway.{{API_HOST}}/api/v1/gateway/booking",
 					"host": [
-						"{{API_HOST}}"
+						"gateway.{{API_HOST}}"
 					],
-					"port": "{{GATEWAY_PORT}}",
+					
 					"path": [
 						"api",
 						"v1",
@@ -201,11 +201,11 @@
 					}
 				],
 				"url": {
-					"raw": "{{API_HOST}}:{{GATEWAY_PORT}}/api/v1/gateway/loyalty",
+					"raw": "gateway.{{API_HOST}}/api/v1/gateway/loyalty",
 					"host": [
-						"{{API_HOST}}"
+						"gateway.{{API_HOST}}"
 					],
-					"port": "{{GATEWAY_PORT}}",
+	
 					"path": [
 						"api",
 						"v1",
@@ -250,7 +250,7 @@
 		},
 		{
 			"key": "API_HOST",
-			"value": "localhost",
+			"value": "192.168.56.10.nip.io",
 			"type": "default"
 		},
 		{

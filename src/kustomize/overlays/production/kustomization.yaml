@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - pvc.yaml
+  - cm.yaml
+  - ingress.yaml
+  - certificate.yaml
+
+secretGenerator:
+  - name: app-secret
+    envs:
+      - secret.env
+
+configMapGenerator:
+  - name: postgres-init
+    files: 
+      - database/init.sql
+
+patches:
+  - path: replica-patch.yaml
